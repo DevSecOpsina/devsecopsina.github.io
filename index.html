@@ -58,7 +58,7 @@ a.card:hover, a.card:focus-visible { border-color: var(--accent); }
 <main class="wrap">
   <h1>DevSecOpsina Pages</h1>
   <p class="sub">Published project pages</p>
-  <ul>
+  <ul id="list">
     <li>
       <a class="card" href="https://devsecopsina.github.io/i2phone/">
         <div class="name">i2phone</div>
@@ -82,5 +82,27 @@ a.card:hover, a.card:focus-visible { border-color: var(--accent); }
     </li>
   </ul>
 </main>
+<script>
+const USER = "DevSecOpsina", ROOT = "https://devsecopsina.github.io/";
+fetch("https://api.github.com/users/" + USER + "/repos?per_page=100&sort=pushed")
+  .then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .then(repos => {
+    const pages = repos.filter(r => r.has_pages && !r.private && r.name.toLowerCase() !== USER.toLowerCase() + ".github.io");
+    if (!pages.length) return;
+    const ul = document.getElementById("list");
+    ul.textContent = "";
+    for (const r of pages) {
+      const url = ROOT + r.name + "/";
+      const li = document.createElement("li"), a = document.createElement("a");
+      a.className = "card"; a.href = url;
+      for (const [cls, text] of [["name", r.name], ["desc", r.description || ""], ["url", url]]) {
+        if (!text) continue;
+        const d = document.createElement("div"); d.className = cls; d.textContent = text; a.append(d);
+      }
+      li.append(a); ul.append(li);
+    }
+  })
+  .catch(() => {});
+</script>
 </body>
 </html>
